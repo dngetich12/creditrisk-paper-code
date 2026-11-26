@@ -21,7 +21,7 @@ import xgboost as xgb
 from imblearn.over_sampling import SMOTE
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import brier_score_loss, roc_auc_score
+from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -120,14 +120,17 @@ def run_variant(use_smote, X_fit, y_fit, X_cal, y_cal, X_te, y_te, rng):
             auc = roc_auc_score(y_te, p)
             auc_ci = boot_ci(y_te, p, roc_auc_score, rng)
             bs_ci = boot_ci(y_te, p, brier_score_loss, rng)
+            pr = average_precision_score(y_te, p)
+            pr_ci = boot_ci(y_te, p, average_precision_score, rng)
             rows.append({"smote": use_smote, "model": label, "auc": auc,
-                         "auc_lo": auc_ci[0], "auc_hi": auc_ci[1], **dec,
+                         "auc_lo": auc_ci[0], "auc_hi": auc_ci[1],
+                         "prauc": pr, "prauc_lo": pr_ci[0], "prauc_hi": pr_ci[1], **dec,
                          "brier_lo": bs_ci[0], "brier_hi": bs_ci[1]})
             psi_rows.append({"smote": use_smote, "model": label, "psi_fit_vs_test": psi(ref, p)})
     return pd.DataFrame(rows), pd.DataFrame(psi_rows)
 
 
-def shap_stability(X_fit, y_fit, X_eval, n_boot=5):
+def shap_stability(X_fit, y_fit, X_eval, n_boot=30):
     """Coefficient of variation of mean |SHAP| per feature across bootstrap refits of XGBoost."""
     imp = []
     rng = np.random.default_rng(SEED)
