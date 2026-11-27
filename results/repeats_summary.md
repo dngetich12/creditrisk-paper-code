@@ -39,3 +39,10 @@ Table R2. Paired contrasts (mean difference across repetitions, 95% CI and p fro
 | XGBoost minus RF, no SMOTE | auc | +0.0042 | [+0.0010, +0.0074] | 0.0113 |
 | XGBoost minus RF, SMOTE | auc | -0.0101 | [-0.0145, -0.0056] | 7.17e-05 |
 | XGBoost minus LR, no SMOTE | auc | +0.0598 | [+0.0528, +0.0669] | 7.72e-17 |
+| LR: SMOTE minus no SMOTE | brier | +0.0578 | [+0.0549, +0.0606] | 2.1e-27 |
+| LR: SMOTE minus no SMOTE | reliability | +0.0471 | [+0.0446, +0.0497] | 2.62e-26 |
+| LR, SMOTE: Platt minus raw | brier | -0.0491 | [-0.0516, -0.0466] | 4.97e-27 |
+| RF: SMOTE minus no SMOTE | brier | +0.0241 | [+0.0223, +0.0258] | 1.2e-22 |
+| RF: SMOTE minus no SMOTE | reliability | +0.0176 | [+0.0166, +0.0186] | 4.73e-26 |
+| RF, SMOTE: Platt minus raw | brier | -0.0176 | [-0.0185, -0.0166] | 1.57e-26 |
+| XGBoost: SMOTE minus no SMOTE | reliability | +0.0205 | [+0.0191, +0.0219] | 2.29e-23 |

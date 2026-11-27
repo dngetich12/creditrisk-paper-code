@@ -51,7 +51,14 @@ C = [("XGBoost: SMOTE minus no SMOTE", (True, "XGB"), (False, "XGB"), "auc"),
      ("XGBoost, no SMOTE: Platt minus raw", (False, "XGB+Platt"), (False, "XGB"), "brier"),
      ("XGBoost minus RF, no SMOTE", (False, "XGB"), (False, "RF"), "auc"),
      ("XGBoost minus RF, SMOTE", (True, "XGB"), (True, "RF"), "auc"),
-     ("XGBoost minus LR, no SMOTE", (False, "XGB"), (False, "LR"), "auc")]
+     ("XGBoost minus LR, no SMOTE", (False, "XGB"), (False, "LR"), "auc"),
+     ("LR: SMOTE minus no SMOTE", (True, "LR"), (False, "LR"), "brier"),
+     ("LR: SMOTE minus no SMOTE", (True, "LR"), (False, "LR"), "reliability"),
+     ("LR, SMOTE: Platt minus raw", (True, "LR+Platt"), (True, "LR"), "brier"),
+     ("RF: SMOTE minus no SMOTE", (True, "RF"), (False, "RF"), "brier"),
+     ("RF: SMOTE minus no SMOTE", (True, "RF"), (False, "RF"), "reliability"),
+     ("RF, SMOTE: Platt minus raw", (True, "RF+Platt"), (True, "RF"), "brier"),
+     ("XGBoost: SMOTE minus no SMOTE", (True, "XGB"), (False, "XGB"), "reliability")]
 out += ["\nTable R2. Paired contrasts (mean difference across repetitions, 95% CI and p from the "
         "Nadeau-Bengio corrected resampled t-test)\n", "| Contrast | Metric | Mean difference | 95% CI | p |", "|---|---|---|---|---|"]
 out += [contrast(*c) for c in C]
