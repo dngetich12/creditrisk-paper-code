@@ -19,6 +19,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import train_test_split
 
 import credit_risk_experiment as cre
+import tuning
 
 BASE_SEED = 1000
 
@@ -36,14 +37,20 @@ def bins_table(y, p, rep, smote, label, n_bins=cre.N_BINS):
     return out
 
 
-def one_rep(X, y, rep):
+def one_rep(X, y, rep, tuned=False, n_iter=20):
     seed = BASE_SEED + rep
     X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=seed, stratify=y)
     X_fit, X_cal, y_fit, y_cal = train_test_split(X_tr, y_tr, test_size=0.2, random_state=seed, stratify=y_tr)
-    rows, bins = [], []
+    rows, bins, tp = [], [], []
     for smote in (False, True):
         Xf, yf = SMOTE(random_state=seed).fit_resample(X_fit, y_fit) if smote else (X_fit, y_fit)
-        for name, model in cre.make_models(seed).items():
+        models = cre.make_models(seed)
+        if tuned:
+            for name in models:
+                params, cv_auc = tuning.tune_model(name, X_fit, y_fit, smote, seed, n_iter)
+                models[name] = tuning.build_tuned(name, params, seed)
+                tp.append({"rep": rep, "smote": smote, "model": name, "cv_auc": cv_auc, **params})
+        for name, model in models.items():
             model.fit(Xf, yf)
             p_cal = model.predict_proba(X_cal)[:, 1]
             p_te = model.predict_proba(X_te)[:, 1]
@@ -58,7 +65,7 @@ def one_rep(X, y, rep):
                              "resolution": d["resolution"], "binning_term": d["binning_term"],
                              "psi": cre.psi(ref, p), "n_fit": len(X_fit), "n_test": len(X_te)})
                 bins += bins_table(y_te, p, rep, smote, label)
-    return rows, bins
+    return rows, bins, tp
 
 
 def main():
@@ -66,9 +73,13 @@ def main():
     ap.add_argument("path")
     ap.add_argument("--reps", type=int, default=30)
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--tuned", action="store_true", help="tune hyperparameters inside each repetition (fitting set only)")
+    ap.add_argument("--n-iter", type=int, default=20, help="random-search configurations per model")
     a = ap.parse_args()
     out = Path("results"); out.mkdir(exist_ok=True)
-    f_rep, f_bin = out / "repeats.csv", out / "reliability_bins.csv"
+    sfx = "_tuned" if a.tuned else ""
+    f_rep, f_bin = out / f"repeats{sfx}.csv", out / f"reliability_bins{sfx}.csv"
+    f_par = out / "tuned_params.csv"
     df = cre.load(a.path)
     X, y = df.drop(columns="default"), df["default"]
     done = set()
@@ -77,13 +88,17 @@ def main():
         print(f"resuming; {len(done)} repetitions already saved")
     elif f_rep.exists():
         f_rep.unlink()
+        if a.tuned and f_par.exists():
+            f_par.unlink()
         if f_bin.exists():
             f_bin.unlink()
     for rep in range(a.reps):
         if rep in done:
             continue
         t0 = time.time()
-        rows, bins = one_rep(X, y, rep)
+        rows, bins, tp = one_rep(X, y, rep, a.tuned, a.n_iter)
+        if tp:
+            pd.DataFrame(tp).to_csv(f_par, mode="a", header=not f_par.exists(), index=False)
         pd.DataFrame(rows).to_csv(f_rep, mode="a", header=not f_rep.exists(), index=False)
         pd.DataFrame(bins).to_csv(f_bin, mode="a", header=not f_bin.exists(), index=False)
         print(f"rep {rep + 1}/{a.reps} done in {time.time() - t0:.0f}s", flush=True)
