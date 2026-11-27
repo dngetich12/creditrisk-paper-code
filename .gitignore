@@ -2,3 +2,5 @@ uci_default.xls
 results/
 __pycache__/
 .venv/
+cs-training.csv
+german.data
