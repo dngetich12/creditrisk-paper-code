@@ -1,0 +1,11 @@
+# Minimum versions this code was developed and tested with (Python 3.13).
+# For an exact environment use requirements-lock.txt.
+numpy>=2.0
+pandas>=2.2
+scikit-learn>=1.5
+imbalanced-learn>=0.12
+xgboost>=2.0
+shap>=0.46
+xlrd>=2.0.1
+openpyxl>=3.1
+pytest>=8.0

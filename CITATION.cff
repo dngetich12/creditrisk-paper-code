@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "creditrisk-paper-code: code for 'Governance-Ready Machine Learning for Credit Risk'"
+authors:
+  - family-names: Ngetich
+    given-names: Dickson
+    orcid: "https://orcid.org/0009-0004-1545-5830"
+version: v2-results
+date-released: 2026-11-26
+license: MIT
+repository-code: "https://github.com/dngetich12/creditrisk-paper-code"
