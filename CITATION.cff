@@ -5,7 +5,7 @@ authors:
   - family-names: Ngetich
     given-names: Dickson
     orcid: "https://orcid.org/0009-0004-1545-5830"
-version: v2-results
-date-released: 2026-11-26
+version: v4-results
+date-released: 2026-11-27
 license: MIT
 repository-code: "https://github.com/dngetich12/creditrisk-paper-code"

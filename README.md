@@ -1,27 +1,41 @@
 # creditrisk-paper-code
 
-Code and results for *Governance-Ready Machine Learning for Credit Risk: SMOTE, Calibration and Explanation Stability* (Ngetich, 2026, SSRN working paper).
+Code and results for *Governance-Ready Machine Learning for Credit Risk: SMOTE, Calibration and Explanation Stability* (Ngetich, 2026, working paper).
 
-The code compares logistic regression, random forest and XGBoost on the UCI Default of Credit Card Clients data, with and without SMOTE and Platt scaling, and reports ROC-AUC, PR-AUC, Brier score and its decomposition, SHAP importance stability and PSI.
+The code compares logistic regression, random forest and XGBoost on three public credit datasets (UCI Default of Credit Card Clients, Give Me Some Credit, German Credit), with and without SMOTE and Platt scaling. It reports ROC-AUC, PR-AUC, Brier score and its decomposition, SHAP importance stability and PSI. The whole pipeline is repeated on many random splits, and paired contrasts use the Nadeau-Bengio corrected resampled t-test.
 
 ## Reproduce
-1. Download the UCI data (`.xls`); see [DATA.md](DATA.md) for source and licence.
+1. Download the data you need; see [DATA.md](DATA.md) for sources, licences and preparation. Data files are not in this repository.
 2. Install dependencies (Python 3.10+): `pip install -r requirements.txt`
-   For an exact environment: `pip install -r requirements-lock.txt`
-3. Run the experiment (a few minutes): `python credit_risk_experiment.py "path\to\default of credit card clients.xls"`
-4. Build the tables: `python make_tables.py`. This writes `results/paper_tables.md` and `results/tables.tex` (LaTeX rows used in the paper).
-5. Run the tests: `python -m pytest -q`
+3. Reference split on the UCI card data (a few minutes):
+   `python credit_risk_experiment.py "path\to\default of credit card clients.xls"` then `python make_tables.py`
+4. Repeated-pipeline analysis (writes `results/` for UCI, `results/<dataset>/` otherwise):
+   ```
+   python repeated_pipeline.py "<uci .xls>" --reps 30
+   python repeated_pipeline.py "<cs-training.csv>" --dataset gmsc --reps 30
+   python repeated_pipeline.py "<german.data>" --dataset german --reps 100
+   python summarize_repeats.py                     # UCI
+   python summarize_repeats.py --dir results/gmsc
+   python summarize_repeats.py --dir results/german
+   ```
+5. Hyperparameter-tuning robustness (UCI, 10 repetitions, about 7 minutes each on a laptop):
+   ```
+   python repeated_pipeline.py "<uci .xls>" --reps 10 --tuned --n-iter 20
+   python summarize_repeats.py --tuned
+   python compare_tuned.py
+   ```
+6. Figures: `python make_figures.py`. Tests: `python -m pytest -q`.
 
-Settings: seed 42, 1,000 bootstrap resamples, 30 bootstrap refits for SHAP stability. Tag `v2-results` matches the paper. Results are in `results/`.
+Settings: seed 42 for the reference split; seeds 1000 and up for repetitions; 1,000 bootstrap resamples; 30 bootstrap refits for SHAP stability. The tag `v4-results` matches the paper (version 4). Numbers can differ in the third decimal across machines and library versions; the committed `results/` files are the ones the paper reports.
 
 ## What the tests check
 Platt scaling leaves AUC unchanged; it repairs a deliberately miscalibrated score; the Brier decomposition is exact for bin-constant forecasts; PSI is zero for identical samples; bootstrap intervals bracket the point estimate; the SHAP stability routine ranks an informative feature first.
 
 ## Limitations
-One public cross-sectional dataset; random (not out-of-time) holdout; one hyperparameter setting per model. See the paper, Section 5.2.
+Three public datasets (one very small); random, not out-of-time, holdouts; SHAP stability computed for XGBoost only; tuning examined on the UCI data only; SMOTE applied to one-hot columns on German Credit (SMOTE-NC would be more appropriate). See the paper, Section 5.2.
 
 ## AI assistance
-This code and the accompanying paper were developed with AI assistance (Anthropic's Claude). The author specified the research design, ran every experiment on their own machine and verified the results.
+This work combines AI-assisted development (Anthropic's Claude, used for writing and debugging code, producing tables and figures, and drafting and editing text) with author-directed research. The author chose the research question and scope, directed the evaluation design, ran every experiment and test on their own machine, independently checked the findings, and is responsible for all results and claims.
 
 ## Licence
-Code: MIT (see LICENSE). Data: CC BY 4.0 (see DATA.md).
+Code: MIT (see LICENSE). Data: see DATA.md; each dataset keeps its own terms.
