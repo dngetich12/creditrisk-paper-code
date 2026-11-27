@@ -1,11 +1,14 @@
 """Summarise results/repeats.csv: mean and SD across repetitions, paired contrasts with the
 Nadeau-Bengio corrected resampled t-test, and aggregated reliability bins. Writes results/repeats_summary.md."""
+import sys
 import numpy as np
 import pandas as pd
 from scipy import stats
 
-r = pd.read_csv("results/repeats.csv")
-bins = pd.read_csv("results/reliability_bins.csv")
+SFX = "_tuned" if "--tuned" in sys.argv else ""
+DIR = sys.argv[sys.argv.index("--dir") + 1] if "--dir" in sys.argv else "results"
+r = pd.read_csv(f"{DIR}/repeats{SFX}.csv")
+bins = pd.read_csv(f"{DIR}/reliability_bins{SFX}.csv")
 R = r["rep"].nunique()
 ratio = (r["n_test"] / r["n_fit"]).iloc[0]
 names = {"LR": "Logistic Regression", "LR+Platt": "LR + Platt", "RF": "Random Forest", "RF+Platt": "RF + Platt",
@@ -56,7 +59,7 @@ out += [contrast(*c) for c in C]
 agg = (bins.groupby(["smote", "model", "bin"]).apply(
     lambda g: pd.Series({"n": g.n.sum(), "mean_pred": np.average(g.mean_pred, weights=g.n),
                          "obs_rate": np.average(g.obs_rate, weights=g.n)}), include_groups=False).reset_index())
-agg.to_csv("results/reliability_summary.csv", index=False)
-open("results/repeats_summary.md", "w").write("\n".join(out))
+agg.to_csv(f"{DIR}/reliability_summary{SFX}.csv", index=False)
+open(f"{DIR}/repeats{SFX}_summary.md", "w").write("\n".join(out))
 print("\n".join(out))
-print("\nSaved results/repeats_summary.md and results/reliability_summary.csv")
+print(f"\nSaved {DIR}/repeats{SFX}_summary.md and {DIR}/reliability_summary{SFX}.csv")

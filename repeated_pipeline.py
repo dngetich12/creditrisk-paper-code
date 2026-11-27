@@ -20,6 +20,7 @@ from sklearn.model_selection import train_test_split
 
 import credit_risk_experiment as cre
 import tuning
+import datasets
 
 BASE_SEED = 1000
 
@@ -71,17 +72,19 @@ def one_rep(X, y, rep, tuned=False, n_iter=20):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("path")
+    ap.add_argument("--dataset", default="uci", choices=sorted(datasets.LOADERS))
     ap.add_argument("--reps", type=int, default=30)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--tuned", action="store_true", help="tune hyperparameters inside each repetition (fitting set only)")
     ap.add_argument("--n-iter", type=int, default=20, help="random-search configurations per model")
     a = ap.parse_args()
-    out = Path("results"); out.mkdir(exist_ok=True)
+    out = Path("results") if a.dataset == "uci" else Path("results") / a.dataset
+    out.mkdir(parents=True, exist_ok=True)
     sfx = "_tuned" if a.tuned else ""
     f_rep, f_bin = out / f"repeats{sfx}.csv", out / f"reliability_bins{sfx}.csv"
     f_par = out / "tuned_params.csv"
-    df = cre.load(a.path)
-    X, y = df.drop(columns="default"), df["default"]
+    X, y = datasets.load_dataset(a.dataset, a.path)
+    print(f"{a.dataset}: {len(X)} rows, {X.shape[1]} features, event rate {y.mean():.3f}")
     done = set()
     if a.resume and f_rep.exists():
         done = set(pd.read_csv(f_rep)["rep"].unique())
