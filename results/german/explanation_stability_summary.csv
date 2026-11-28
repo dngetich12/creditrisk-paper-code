@@ -1,0 +1,4 @@
+model,n_boot,cv_median_all,cv_median_top10,spearman,top5_jaccard,top5_always,top5_mean_ranking
+LR,30,0.6092963666512358,0.308309375770333,0.5613082632688645,0.5150976099251963,,credit_amount;installment_rate;checking_status_A14;checking_status_A11;credit_history_A34
+RF,30,0.6241900184285428,0.2984749326536055,0.7960942294210219,0.6488505747126436,checking_status_A11;checking_status_A14,checking_status_A14;checking_status_A11;duration_months;credit_amount;credit_history_A34
+XGB,30,0.6349185109138489,0.2802668809890747,0.7654073894009388,0.6105637657361797,credit_amount,duration_months;credit_amount;checking_status_A14;credit_history_A34;checking_status_A11
