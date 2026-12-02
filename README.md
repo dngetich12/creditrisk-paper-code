@@ -1,5 +1,7 @@
 # creditrisk-paper-code
 
+[![tests](https://github.com/dngetich12/creditrisk-paper-code/actions/workflows/tests.yml/badge.svg)](https://github.com/dngetich12/creditrisk-paper-code/actions/workflows/tests.yml)
+
 Code and results for *Governance-Ready Machine Learning for Credit Risk: SMOTE, Calibration and Explanation Stability* (Ngetich, 2026, working paper).
 
 The code compares logistic regression, random forest and XGBoost on three public credit datasets (UCI Default of Credit Card Clients, Give Me Some Credit, German Credit), with and without SMOTE and Platt scaling. It reports ROC-AUC, PR-AUC, Brier score and its decomposition, explanation stability (bootstrap refits of SHAP or coefficient importance, for all three models) and PSI. The whole pipeline is repeated on many random splits, and paired contrasts use the Nadeau-Bengio corrected resampled t-test.
